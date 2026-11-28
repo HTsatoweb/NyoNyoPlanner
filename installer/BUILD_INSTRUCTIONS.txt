@@ -1,0 +1,31 @@
+にょきっと予定管理 v3.0.0 - Windows EXE / Inno Setup 7 ビルド手順
+
+必要環境
+- Windows 10 / 11
+- Python 3.10 以上を PATH に追加
+- Inno Setup 7.x（Setup.exe生成時）
+
+EXE生成
+1. ZIPをWindowsで展開します。
+2. build_exe.bat をダブルクリックします。
+3. dist\NyoNyoPlanner\NyoNyoPlanner.exe が生成されます。
+4. WebView2 RuntimeはWindows側に必要です。
+
+インストーラー生成
+1. Inno Setup 7.xをインストールします。
+2. build_installer.bat をダブルクリックします。
+3. Output\NyoNyoPlannerSetup_3.0.0.exe が生成されます。
+
+操作方法
+- Ctrl + K または / : 全機能検索を開く
+- 検索対象：画面、設定、予定、実績、ルーティン、機能ライブラリ、実行アクション（2,500件）
+- サイドバーのカテゴリ見出し：クリックで折りたたみ／展開
+- 設定カード右上の矢印：個別に折りたたみ／展開
+
+データ
+- 予定・設定・実績などはインストール先の data フォルダーへ保存します。
+- 通常のアンインストールでは data フォルダーを削除しません。
+
+注意
+- Windows用EXEとSetup.exeはWindows上でビルドしてください。
+- EXEを単独で配布せず、dist\NyoNyoPlanner フォルダー全体を使用します。

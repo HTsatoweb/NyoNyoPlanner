@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>にょきっと予定管理 v3.0.0</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="ambient-particles" class="ambient-particles" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <div class="brand-mark"><img src="../assets/NyoNyoPlanner.png" alt="" /></div>
+        <div>
+          <div class="brand-name">NYO<span>·</span>NYO</div>
+          <div class="brand-caption">予定と時間を整える</div>
+        </div>
+      </div>
+
+      <div class="sidebar-label sidebar-main-label">メニュー</div>
+      <nav class="side-nav" aria-label="メインメニュー">
+        <section class="nav-group" data-nav-group="plans">
+          <button class="nav-group-toggle" type="button" aria-expanded="true"><span class="nav-group-icon">▦</span><span class="nav-group-title">予定を管理</span><span class="nav-group-chevron">⌄</span></button>
+          <div class="nav-group-items">
+            <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span><span id="nav-home-label">ダッシュボード</span><span class="nav-active-dot"></span></button>
+            <button class="nav-item" data-view="all"><span class="nav-icon">▤</span><span id="nav-all-label">すべての予定</span><span class="nav-count" id="nav-count">0</span></button>
+            <button class="nav-item" data-view="calendar"><span class="nav-icon">▦</span><span id="nav-calendar-label">カレンダー</span></button>
+          </div>
+        </section>
+        <section class="nav-group" data-nav-group="daily">
+          <button class="nav-group-toggle" type="button" aria-expanded="true"><span class="nav-group-icon">◷</span><span class="nav-group-title">毎日のリズム</span><span class="nav-group-chevron">⌄</span></button>
+          <div class="nav-group-items">
+            <button class="nav-item" data-view="habits"><span class="nav-icon">✿</span><span id="nav-habits-label">習慣トラッカー</span></button>
+            <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span><span id="nav-focus-label">集中タイマー</span></button>
+            <button class="nav-item" data-view="insights"><span class="nav-icon">⌁</span><span id="nav-insights-label">インサイト</span></button>
+          </div>
+        </section>
+        <section class="nav-group" data-nav-group="library">
+          <button class="nav-group-toggle" type="button" aria-expanded="true"><span class="nav-group-icon">✧</span><span class="nav-group-title">コレクション</span><span class="nav-group-chevron">⌄</span></button>
+          <div class="nav-group-items">
+            <button class="nav-item" data-view="achievements"><span class="nav-icon">🏆</span><span id="nav-achievements-label">実績・バッジ</span><span class="nav-count" id="nav-achievement-count">0/100</span></button>
+            <button class="nav-item" data-view="routines"><span class="nav-icon">✧</span><span id="nav-routines-label">ルーティン集</span><span class="nav-count">500</span></button>
+            <button class="nav-item" data-view="features"><span class="nav-icon">✦</span><span id="nav-features-label">機能ライブラリ</span><span class="nav-count">1.2.5K</span></button>
+            <button class="nav-item" data-view="actions"><span class="nav-icon">⌘</span><span id="nav-actions-label">実行アクション</span><span class="nav-count">2.5K</span></button>
+          </div>
+        </section>
+        <section class="nav-group" data-nav-group="app">
+          <button class="nav-group-toggle" type="button" aria-expanded="true"><span class="nav-group-icon">⚙</span><span class="nav-group-title">アプリ</span><span class="nav-group-chevron">⌄</span></button>
+          <div class="nav-group-items">
+            <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span id="nav-settings-label">通知・設定</span></button>
+          </div>
+        </section>
+      </nav>
+
+      <button class="sidebar-player" id="sidebar-player" type="button" title="レベル・実績を表示">
+        <span class="sidebar-level-orb" id="sidebar-level-number">1</span>
+        <span class="sidebar-player-copy"><span>現在のレベル</span><strong id="sidebar-level-title">たね · 0 XP</strong><i><b id="sidebar-level-fill"></b></i></span>
+        <span class="sidebar-player-arrow">↗</span>
+      </button>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">クイックメモ</div>
+      <div class="sidebar-tip">
+        <div class="tip-spark">✦</div>
+        <div class="tip-title">小さく整えて、軽やかに。</div>
+        <div class="tip-copy">思いついた予定は、忘れる前にここへ。</div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="status-indicator"><span class="status-pulse"></span>通知モニター稼働中</div>
+        <div class="sidebar-version">NYO-NYO PLANNER <span>v3.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>マイスペース</span><b>/</b><strong id="breadcrumb-current">概要</strong></div>
+        <button class="global-search-trigger" id="global-search-trigger" type="button" aria-label="機能・予定・設定を検索" aria-keyshortcuts="Control+K" title="Ctrl + K / を押して検索"><span class="global-search-icon">⌕</span><span class="global-search-text">機能・予定・設定を検索...</span><kbd>Ctrl K</kbd></button>
+        <div class="topbar-right">
+          <div class="live-clock"><span class="clock-dot"></span><span id="live-clock">--:--:--</span></div>
+          <div class="topbar-date" id="topbar-date">----</div>
+          <div class="avatar">N</div>
+        </div>
+      </header>
+
+      <section class="page-view active" id="view-home">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span>今日の予定をひと目で</div>
+            <h1>今日を、気持ちよく<span class="title-highlight">整える。</span></h1>
+            <p class="welcome-sub" id="welcome-date">今日の予定を確認しましょう。</p>
+          </div>
+          <button class="primary-button" id="add-event-top"><span class="plus-symbol">＋</span>予定を追加<span class="button-arrow">↗</span></button>
+        </div>
+
+        <section class="quick-capture-card">
+          <div class="quick-capture-icon">✧</div>
+          <div class="quick-capture-copy"><strong>思いついた予定を、そのまま入力</strong><span>「明日 15:30 歯医者 #健康 !高 45分」のように自然な言葉で追加できます。</span></div>
+          <input id="quick-add-input" type="text" maxlength="240" placeholder="例：明日 16:00 英語の勉強 #勉強 !高 30分">
+          <button class="primary-button" id="quick-add-button">クイック追加 <span>↗</span></button>
+        </section>
+        <div class="stats-grid">
+          <article class="stat-card stat-total">
+            <div class="stat-top"><span class="stat-label">登録中の予定</span><span class="stat-icon icon-violet">▤</span></div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-foot">これからの予定 <span class="stat-mini-dot"></span></div>
+          </article>
+          <article class="stat-card stat-today">
+            <div class="stat-top"><span class="stat-label">今日の予定</span><span class="stat-icon icon-mint">◷</span></div>
+            <div class="stat-value" id="stat-today">0</div>
+            <div class="stat-foot">今日のスケジュール</div>
+          </article>
+          <article class="stat-card stat-upcoming">
+            <div class="stat-top"><span class="stat-label">今後の予定</span><span class="stat-icon icon-blue">⌁</span></div>
+            <div class="stat-value" id="stat-upcoming">0</div>
+            <div class="stat-foot">先の予定も見通しよく</div>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel agenda-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">今日の予定</div><h2>今日のタイムライン</h2></div>
+              <button class="text-button" id="show-all-home">すべて見る <span>→</span></button>
+            </div>
+            <div class="agenda-date-strip"><div class="date-chip" id="today-chip">今日</div><span id="agenda-date-label">予定の流れをチェック</span></div>
+            <div id="today-agenda" class="agenda-list"></div>
+          </section>
+
+          <section class="right-column">
+            <article class="next-card">
+              <div class="next-card-glow"></div>
+              <div class="next-card-top"><span class="next-label">次の予定</span><span class="next-orbit">✦</span></div>
+              <div class="next-caption">次の予定</div>
+              <div class="next-title" id="next-title">予定を追加してみましょう</div>
+              <div class="next-meta" id="next-meta">次の予定がここに表示されます</div>
+              <div class="next-bottom"><div class="next-countdown" id="next-countdown">—</div><div class="countdown-caption">次の予定まで</div></div>
+              <div class="next-progress"><span id="next-progress-bar"></span></div>
+            </article>
+
+            <article class="tip-card">
+              <div class="tip-card-icon">☀</div>
+              <div><div class="tip-card-title">ひとこと</div><p id="daily-tip">予定をひとつずつ。今日のペースで進めましょう。</p></div>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <section class="page-view" id="view-all">
+        <div class="page-heading-row all-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>すべての予定</div><h1>すべての<span class="title-highlight">予定。</span></h1><p class="welcome-sub">日付ごとに整理して、検索・並べ替え・一括読み込みができます。</p></div><button class="primary-button" id="add-event-all"><span class="plus-symbol">＋</span>予定を追加<span class="button-arrow">↗</span></button></div>
+        <div class="all-tools-card">
+          <div class="all-tools-top">
+            <div class="all-tools-main">
+              <div class="search-box"><span>⌕</span><input id="event-search" type="search" placeholder="予定名・メモを検索..."></div>
+              <select class="form-input sort-select" id="event-sort" aria-label="並べ替え"><option value="date">日時が近い順</option><option value="date_desc">日時が遠い順</option><option value="title">名前順</option><option value="created">登録した順</option></select>
+            </div>
+            <div class="file-actions">
+              <button class="file-button import-button" id="import-events">↑ ファイルから読み込む</button>
+              <button class="file-button" id="export-json">JSON保存</button>
+              <button class="file-button" id="export-csv">CSV保存</button>
+              <button class="file-button" id="export-ics">ICS保存</button>
+              <button class="file-button" id="export-html">HTML保存</button>
+              <button class="file-button" id="export-md">Markdown保存</button>
+              <input id="import-file" type="file" accept=".json,.csv,.ics,application/json,text/csv,text/calendar" hidden>
+            </div>
+          </div>
+          <div class="all-tools-bottom"><div class="filter-pills"><button class="filter-pill active" data-filter="active">未完了</button><button class="filter-pill" data-filter="all">すべて</button><button class="filter-pill" data-filter="completed">完了済み</button></div><div class="list-summary" id="list-summary">0件の予定</div></div>
+          <div class="advanced-filters"><select class="form-input" id="category-filter"><option value="">すべてのカテゴリ</option><option>仕事</option><option>勉強</option><option>家事</option><option>健康</option><option>趣味</option><option>その他</option></select><select class="form-input" id="priority-filter"><option value="">すべての優先度</option><option value="urgent">最優先</option><option value="high">高</option><option value="normal">通常</option><option value="low">低</option></select><label class="select-all-label"><input type="checkbox" id="select-all-visible"> 表示中を選択</label></div>
+          <div class="bulk-toolbar" id="bulk-toolbar" hidden><span id="bulk-count">0件選択中</span><button class="file-button" id="bulk-complete">まとめて完了</button><button class="file-button danger" id="bulk-delete">まとめて削除</button><button class="file-button" id="bulk-clear">選択解除</button></div>
+        </div>
+        <div class="action-filter-banner" id="action-filter-banner" hidden><span id="action-filter-label">スマート検索</span><button class="file-button" id="action-filter-clear" type="button">解除 ×</button></div>
+        <div id="all-events" class="all-events-list"></div>
+      </section>
+
+      <section class="page-view" id="view-calendar">
+        <div class="page-heading-row"><div><div class="eyebrow"><span class="eyebrow-line"></span>月間カレンダー</div><h1>月の流れを<span class="title-highlight">見渡す。</span></h1><p class="welcome-sub">予定の密度や空き時間をひと目で確認できます。</p></div><button class="primary-button" id="calendar-add-event">＋ 選択日に予定を追加</button></div>
+        <div class="calendar-layout"><section class="premium-panel month-panel"><div class="month-toolbar"><button class="icon-button" id="month-prev" aria-label="前月">‹</button><div><strong id="month-label">カレンダー</strong><span>月間表示</span></div><button class="icon-button" id="month-next" aria-label="翌月">›</button><button class="today-button" id="month-today">今日</button></div><div class="month-weekdays" id="month-weekdays"></div><div class="month-grid" id="month-grid"></div><div class="calendar-legend"><span><i class="legend-dot dot-mint"></i>予定あり</span><span><i class="legend-dot dot-amber"></i>優先度高</span><span><i class="legend-dot dot-rose"></i>完了</span></div></section><section class="premium-panel selected-day-panel"><div class="panel-heading"><div><div class="section-kicker">選択した日の予定</div><h2 id="selected-day-title">選択した日の予定</h2></div><span class="selected-day-count" id="selected-day-count">0件</span></div><div id="selected-day-events" class="selected-day-events"></div></section></div>
+      </section>
+
+      <section class="page-view" id="view-habits"><div class="eyebrow"><span class="eyebrow-line"></span>習慣トラッカー</div><h1>毎日の積み重ねを<span class="title-highlight">見える化。</span></h1><p class="welcome-sub">小さな習慣を登録して、できた日にチェック。続けた日数も自動で集計します。</p><section class="premium-panel habit-create"><div><div class="section-kicker">今日の習慣</div><h2>今日の習慣</h2><p>続けたいことを、ひとつずつ。</p></div><div class="habit-add-row"><input id="habit-name" class="form-input" maxlength="80" placeholder="例：読書10分、水を飲む、ストレッチ"><select class="form-input" id="habit-color"><option value="mint">ミント</option><option value="blue">ブルー</option><option value="violet">バイオレット</option><option value="amber">アンバー</option><option value="rose">ローズ</option></select><button class="primary-button" id="habit-add">＋ 習慣を追加</button></div></section><div id="habit-list" class="habit-grid"></div></section>
+
+      <section class="page-view" id="view-focus"><div class="eyebrow"><span class="eyebrow-line"></span>集中タイマー</div><h1>いまやることに、<span class="title-highlight">集中。</span></h1><p class="welcome-sub">通知に追われず、ひとつのことに向き合う時間を作ります。</p><div class="focus-layout"><section class="focus-card premium-panel"><div class="focus-orbit"></div><div class="section-kicker">集中セッション</div><div class="focus-label" id="focus-label">集中タイム</div><div class="focus-clock" id="focus-clock">25:00</div><div class="focus-progress"><span id="focus-progress-bar"></span></div><div class="focus-presets"><button data-focus-min="15">15分</button><button class="active" data-focus-min="25">25分</button><button data-focus-min="45">45分</button><button data-focus-min="60">60分</button></div><div class="focus-controls"><button class="primary-button" id="focus-start">集中を開始</button><button class="secondary-button" id="focus-reset">リセット</button></div><p class="focus-subtext" id="focus-subtext">準備ができたらスタート。</p></section><section class="premium-panel focus-side"><div class="section-kicker">最近の集中記録</div><h2>集中の記録</h2><div class="focus-kpi"><strong id="focus-week-minutes">0</strong><span>過去7日間の集中時間（分）</span></div><div id="focus-history" class="focus-history"></div></section></div></section>
+
+      <section class="page-view" id="view-insights"><div class="eyebrow"><span class="eyebrow-line"></span>週間レポート</div><h1>自分のペースを<span class="title-highlight">知る。</span></h1><p class="welcome-sub">完了した予定と集中時間から、1週間の流れを振り返ります。</p><div class="insight-kpis"><article class="premium-panel"><span>完了した予定</span><strong id="insight-completed">0</strong><small>過去7日間</small></article><article class="premium-panel"><span>集中した時間</span><strong id="insight-focus">0分</strong><small>過去7日間</small></article><article class="premium-panel"><span>習慣の達成</span><strong id="insight-habits">0%</strong><small>今日の達成率</small></article></div><section class="premium-panel insight-chart-panel"><div class="panel-heading"><div><div class="section-kicker">週間の活動</div><h2>過去7日間の記録</h2></div></div><div id="weekly-chart" class="weekly-chart"></div></section></section>
+
+      <section class="page-view" id="view-achievements">
+        <div class="eyebrow"><span class="eyebrow-line"></span>実績コレクション · 全100種類</div>
+        <div class="page-heading-row"><div><h1>積み重ねを、<span class="title-highlight">レベルに。</span></h1><p class="welcome-sub">実績を獲得してXPを集めると、レベル1から順番にレベルアップします。</p></div><div class="achievement-total-card"><strong id="achievement-earned-count">0 / 100</strong><span>獲得したバッジ</span></div></div>
+        <section class="player-level-panel premium-panel">
+          <div class="player-level-left"><div class="player-level-orb" id="player-level-number">1</div><div class="player-level-copy"><div class="section-kicker">現在のレベル</div><h2 id="player-level-title">たね</h2><p id="player-level-caption">次のレベルまであと100 XP</p></div></div>
+          <div class="player-level-right"><strong id="player-xp-total">0 XP</strong><span id="player-level-next">次のレベル：2</span><div class="player-level-track"><span id="player-level-fill"></span></div><small id="player-level-progress">0 / 100 XP</small></div>
+        </section>
+        <section class="achievement-progress-panel premium-panel"><div class="achievement-progress-top"><div><div class="section-kicker">達成の記録</div><h2>100個の実績コレクション</h2></div><strong id="achievement-progress-percent">0%</strong></div><div class="achievement-progress-track"><span id="achievement-progress-fill"></span></div><p id="achievement-progress-caption">最初の予定を登録して、最初のバッジを手に入れましょう。</p></section>
+        <div class="achievement-toolbar"><div class="search-box achievement-search-box"><span>⌕</span><input id="achievement-search" type="search" placeholder="実績名・説明・カテゴリを検索..."></div><div class="achievement-filters" id="achievement-filters"><button class="filter-pill active" data-achievement-filter="all">すべて</button><button class="filter-pill" data-achievement-filter="earned">獲得済み</button><button class="filter-pill" data-achievement-filter="locked">未獲得</button></div><select class="form-input" id="achievement-category-filter" aria-label="実績カテゴリ"><option value="">すべてのカテゴリ</option></select></div>
+        <div class="achievement-grid" id="achievement-grid"></div>
+        <div class="feature-pagination achievement-pagination"><button class="secondary-button" id="achievement-prev">← 前へ</button><span id="achievement-page-label">1 / 5</span><button class="secondary-button" id="achievement-next">次へ →</button></div>
+      </section>
+      <section class="page-view" id="view-routines">
+        <div class="page-heading-row"><div><div class="eyebrow"><span class="eyebrow-line"></span>予定テンプレート</div><h1>500の<span class="title-highlight">ルーティン。</span></h1><p class="welcome-sub">よくある予定をワンクリックで入力フォームへ。日付と時刻を選んで保存できます。</p></div><div class="routine-hero-count"><strong>500</strong><span>テンプレート</span></div></div>
+        <div class="routine-toolbar premium-panel"><div class="search-box"><span>⌕</span><input id="routine-search" type="search" placeholder="予定テンプレートを検索..."></div><select class="form-input" id="routine-category"><option value="">すべてのカテゴリ</option></select><span class="routine-count" id="routine-count">500件</span></div>
+        <div id="routine-grid" class="routine-grid"></div>
+        <div class="feature-pagination"><button class="secondary-button" id="routine-prev">← 前へ</button><span id="routine-page-label">1 / 21</span><button class="secondary-button" id="routine-next">次へ →</button></div>
+        <p class="catalog-disclaimer">テンプレートは予定登録を素早く始めるためのひな形です。実際の日付・時刻・場所などは登録前に確認してください。</p>
+      </section>
+
+      <section class="page-view" id="view-features"><div class="eyebrow"><span class="eyebrow-line"></span>機能一覧</div><h1>NYO-NYO <span class="title-highlight">機能ライブラリ</span></h1><p class="welcome-sub">使える機能と拡張候補を整理。新しいルーティンテンプレートもここから探せます。</p><div class="feature-hero premium-panel"><div><div class="section-kicker">自分らしく整える</div><h2>予定管理を、もっと自由に。</h2><p>現在の機能とロードマップをひとつの場所に。気になる機能はお気に入りに保存できます。</p></div><div class="feature-hero-number"><strong id="feature-total-count">1,200+</strong><span>機能ライブラリの項目</span></div></div><div class="feature-toolbar"><div class="search-box"><span>⌕</span><input id="feature-search" type="search" placeholder="機能名・説明・カテゴリを検索..."></div><select class="form-input" id="feature-category"><option value="">すべてのカテゴリ</option></select><select class="form-input" id="feature-status"><option value="all">すべて</option><option value="live">実装済み</option><option value="planned">開発候補</option><option value="favorite">お気に入り</option></select></div><div class="feature-summary"><span id="feature-result-count">1,000項目</span><span><i class="status-dot live-dot"></i>実装済み <b id="feature-live-count">0</b><i class="status-dot planned-dot"></i>開発候補 <b id="feature-planned-count">0</b></span></div><div id="feature-grid" class="feature-grid"></div><div class="feature-pagination"><button class="secondary-button" id="feature-prev">← 前へ</button><span id="feature-page-label">1 / 25</span><button class="secondary-button" id="feature-next">次へ →</button></div><p class="catalog-disclaimer">※「開発候補」は機能案であり、現時点で動作する機能ではありません。利用可能と表示された項目のみ、現在のアプリで使用できます。</p></section>
+
+      <section class="page-view" id="view-actions">
+        <div class="eyebrow"><span class="eyebrow-line"></span>実行アクション · 2,500件の操作プリセット</div>
+        <div class="page-heading-row"><div><h1>2,500の<span class="title-highlight">実行アクション。</span></h1><p class="welcome-sub">設定・検索・予定作成・データ出力・集中タイマーをワンクリックで呼び出す実用プリセット集です。</p></div><div class="routine-hero-count"><strong id="action-total">2,500</strong><span>実行アクション</span></div></div>
+        <div class="action-toolbar premium-panel"><div class="search-box"><span>⌕</span><input id="action-search" type="search" placeholder="アクション名・カテゴリを検索..."></div><select class="form-input" id="action-category"><option value="">すべてのカテゴリ</option></select><span class="routine-count" id="action-count">2,500件</span></div>
+        <div class="action-intro"><strong>すべて実行できる操作プリセット</strong><span>カードを押すと設定反映・予定フォーム・検索・保存などの実際の処理を行います。予定の新規作成やデータ書き出しは、実行前に内容を確認できます。</span></div>
+        <div id="action-grid" class="action-grid"></div>
+        <div class="feature-pagination"><button class="secondary-button" id="action-prev">← 前へ</button><span id="action-page-label">1 / 21</span><button class="secondary-button" id="action-next">次へ →</button></div>
+        <p class="catalog-disclaimer">2,500件は独立した2,500個のプログラムではなく、予定・通知・集中・デザインなどの共通処理を用途別・数値別に使える実行可能プリセット集です。各プリセットは対応する既存機能エンジンを呼び出します。</p>
+      </section>
+
+      <section class="page-view" id="view-settings">
+        <div class="eyebrow"><span class="eyebrow-line"></span>アプリを自分好みに</div>
+        <h1>自分好みに<span class="title-highlight">カスタマイズ。</span></h1>
+        <p class="welcome-sub">声・通知音・ポップアップ・バックグラウンド動作・画面デザインを細かく調整できます。</p>
+
+        <section class="settings-workspace" aria-label="設定の分類と検索">
+          <div class="settings-workspace-top">
+            <div class="settings-workspace-copy"><strong id="settings-workspace-title">設定カテゴリ</strong><span id="settings-workspace-summary">通知に関する設定を表示しています。</span></div>
+            <label class="settings-page-search"><span aria-hidden="true">⌕</span><input id="settings-page-search-input" type="search" placeholder="設定名を検索..." aria-label="設定項目を検索"></label>
+          </div>
+          <div class="settings-category-tabs" role="tablist" aria-label="設定カテゴリ">
+            <button type="button" class="settings-category-tab active" data-settings-filter="notifications" role="tab" aria-selected="true">通知</button>
+            <button type="button" class="settings-category-tab" data-settings-filter="appearance" role="tab" aria-selected="false">見た目・動き</button>
+            <button type="button" class="settings-category-tab" data-settings-filter="behavior" role="tab" aria-selected="false">アプリの動作</button>
+            <button type="button" class="settings-category-tab" data-settings-filter="data" role="tab" aria-selected="false">データ・連携</button>
+            <button type="button" class="settings-category-tab" data-settings-filter="all" role="tab" aria-selected="false">すべて</button>
+          </div>
+          <div class="settings-result-line"><span id="settings-result-count">2つの設定グループ</span><button type="button" id="settings-search-clear" class="text-button" hidden>検索をクリア</button></div>
+        </section>
+        <div class="settings-grid">
+          <section class="settings-card motion-settings-card" data-setting-card="motion" data-settings-category="appearance">
+            <div class="settings-card-heading"><div class="settings-icon motion-icon">✧</div><div><h2>モーション・パーティクル</h2><p>画面の動きや細かな光の粒を調整します</p></div></div>
+            <div class="form-setting"><label class="setting-name" for="motion-intensity">アニメーションの強さ</label><select class="form-input" id="motion-intensity"><option value="calm">おだやか</option><option value="balanced">バランス</option><option value="playful">いきいき</option></select></div>
+            <div class="setting-row"><div><div class="setting-name">背景パーティクルを表示</div><div class="setting-desc">小さな光の粒がゆっくり漂います</div></div><label class="switch"><input type="checkbox" id="ambient-particles-enabled"><span></span></label></div>
+            <div class="form-setting"><label class="setting-name" for="ambient-particle-density">パーティクルの密度</label><div class="slider-control wide-slider"><input type="range" min="0" max="60" step="2" id="ambient-particle-density"><span id="ambient-particle-density-value">24</span></div></div>
+            <div class="setting-help" id="motion-help">「おだやか」は動きを抑え、「いきいき」は登場・ホバー演出を強めます。Windowsの視覚効果を減らす設定が有効な場合は自動的に控えめになります。</div>
+            <div class="settings-actions"><button class="secondary-button" id="replay-tutorial">初回チュートリアルをもう一度見る</button></div>
+          </section>
+          <section class="settings-card language-card" data-setting-card="language" data-settings-category="appearance">
+            <div class="settings-card-heading"><div class="settings-icon language-icon">文</div><div><h2>言語・表示</h2><p>アプリの表示言語を切り替えます</p></div></div>
+            <div class="form-setting"><label class="setting-name" for="language-select">表示言語 / Display language</label><select class="form-input" id="language-select"><option value="ja">日本語</option><option value="en">English</option></select><div class="setting-help" id="language-help">選択するとメニュー・予定一覧・設定ラベルをすぐに切り替えます。</div></div>
+          </section>
+          <section class="settings-card" data-setting-card="acknowledgement" data-settings-category="notifications">
+            <div class="settings-card-heading"><div class="settings-icon">♫</div><div><h2>確認後の音声</h2><p>予定通知中は読み上げず、確認ボタンを押したあとだけ返答します</p></div></div>
+            <div class="setting-row"><div><div class="setting-name">確認後に「確認しました」と読み上げる</div><div class="setting-desc">通知を繰り返している間は音声を使わず、確認ボタンのあと一度だけ返答します</div></div><label class="switch"><input type="checkbox" id="speech-enabled"><span></span></label></div>
+            <div class="form-setting"><label class="setting-name" for="speech-voice">読み上げる声</label><select class="form-input" id="speech-voice"><option value="">自動（日本語音声を優先）</option></select><div id="voice-status" class="setting-help">Windowsに登録されている音声を確認しています。</div></div>
+            <div class="setting-row"><div><div class="setting-name">確認後に予定名も読み上げる</div><div class="setting-desc">初期設定は「確認しました」のみ。ONにすると予定名も続けて読み上げます</div></div><label class="switch"><input type="checkbox" id="speech-read-details"><span></span></label></div>
+            <div class="setting-row"><div><div class="setting-name">音声が使えないとき確認音を鳴らす</div><div class="setting-desc">音声合成が使えない場合だけ、小さな確認音を1回鳴らします</div></div><label class="switch"><input type="checkbox" id="acknowledgement-sound-enabled"><span></span></label></div>
+            <div class="form-setting"><label class="setting-name" for="speech-prefix">確認後に読み上げる言葉</label><input class="form-input" id="speech-prefix" maxlength="60" placeholder="確認しました。"></div>
+            <div class="setting-row setting-slider-row"><div><div class="setting-name">読み上げ速度</div><div class="setting-desc">ゆっくり〜速め</div></div><div class="slider-control"><input type="range" min="100" max="250" step="5" id="speech-rate"><span id="speech-rate-value">175</span></div></div>
+            <div class="setting-row setting-slider-row"><div><div class="setting-name">読み上げ音量</div><div class="setting-desc">音声の大きさ</div></div><div class="slider-control"><input type="range" min="0" max="100" step="5" id="speech-volume"><span id="speech-volume-value">72%</span></div></div>
+            <div class="setting-row"><div><div class="setting-name">確認するまで通知音とポップアップを繰り返す</div><div class="setting-desc">予定名の読み上げは行わず、ポップアップを表示したまま通知音を再生します</div></div><label class="switch"><input type="checkbox" id="notification-repeat-enabled"><span></span></label></div>
+            <div class="form-setting"><label class="setting-name" for="notification-repeat-interval">繰り返し間隔</label><div class="inline-number-setting"><input class="form-input" type="number" id="notification-repeat-interval" min="0.8" max="10" step="0.1" value="0.8"><span>秒（音声・音の再生が終わってから）</span></div></div>
+            <div class="settings-actions"><button class="secondary-button" id="test-speech">▷ 確認メッセージを試聴</button><span id="speech-test-status" class="saved-label"></span></div>
+          </section>
+
+          <section class="settings-card" data-setting-card="notification" data-settings-category="notifications">
+            <div class="settings-card-heading"><div class="settings-icon sound-icon">♬</div><div><h2>通知音・ポップアップ</h2><p>家族がいる場所でも使いやすい音量・通知スタイルを選べます</p></div></div>
+            <div class="form-setting"><label class="setting-name" for="notification-environment">通知する場所・音量プリセット</label><select class="form-input" id="notification-environment"><option value="family_quiet">家族がいる場所（かなり控えめ）</option><option value="normal">標準</option><option value="clear">聞き逃しにくい</option><option value="silent">音を出さない（ポップアップのみ）</option><option value="custom">カスタム（手動設定）</option></select><div class="setting-help">プリセットを選ぶと通知音の種類・音量・通知方法をまとめて調整します。あとから個別変更もできます。</div></div>
+            <div class="setting-row"><div><div class="setting-name">通知音を鳴らす</div><div class="setting-desc">確認されるまで同じ通知音を繰り返します</div></div><label class="switch"><input type="checkbox" id="sound-enabled"><span></span></label></div>
+            <div class="form-setting"><label class="setting-name" for="notification-audio-mode">通知の表示・音の組み合わせ</label><select class="form-input" id="notification-audio-mode"><option value="sound_popup">通知音を繰り返し・ポップアップを表示</option><option value="popup_only">音なし・ポップアップのみ</option></select></div>
+            <div class="form-setting"><label class="setting-name" for="sound-profile">通知音の種類</label><select class="form-input" id="sound-profile"><option value="gentle_chime">やさしいチャイム</option><option value="soft_bell">やわらかいベル</option><option value="wood_pop">ぽきっ・木の音</option><option value="glass_drop">透明なガラスの雫</option><option value="kalimba">カリンバ</option><option value="warm_marimba">やわらかいマリンバ</option><option value="water_drop">水滴・ぽちゃん</option><option value="soft_double">ぽこん・2音</option><option value="muted_tone">控えめな単音</option><option value="none">音を鳴らさない</option></select><div class="setting-help" id="sound-help">通知音は短く、耳に刺さりにくい合成音です。音量はPC側の音量にも連動します。</div></div>
+            <div class="setting-row setting-slider-row"><div><div class="setting-name">通知音の音量</div><div class="setting-desc">控えめ〜しっかり聞こえる</div></div><div class="slider-control"><input type="range" min="0" max="100" step="5" id="sound-volume"><span id="sound-volume-value">60%</span></div></div>
+            <div class="settings-actions"><button class="secondary-button" id="test-sound">♫ 選択した音を試聴</button></div>
+            <div class="form-setting"><label class="setting-name" for="popup-position">ポップアップの表示位置</label><select class="form-input" id="popup-position"><option value="bottom_left">左下（にょきっと登場）</option><option value="bottom_right">右下</option><option value="top_left">左上</option><option value="top_right">右上</option></select></div>
+            <div class="form-setting"><label class="setting-name" for="popup-size">ポップアップの大きさ</label><select class="form-input" id="popup-size"><option value="compact">コンパクト</option><option value="standard">標準</option><option value="large">大きめ</option></select></div>
+            <div class="form-setting"><label class="setting-name" for="auto-close">自動で閉じるまで</label><select class="form-input" id="auto-close"><option value="0">確認するまで閉じない</option><option value="10">10秒</option><option value="20">20秒</option><option value="25">25秒</option><option value="30">30秒</option><option value="45">45秒</option><option value="60">60秒</option><option value="90">90秒</option><option value="120">2分</option></select></div>
+            <div class="setting-row"><div><div class="setting-name">スライドアニメーション</div><div class="setting-desc">画面の端から滑らかに登場</div></div><label class="switch"><input type="checkbox" id="popup-animation"><span></span></label></div>
+            <div class="setting-row"><div><div class="setting-name">ポップアップにメモを表示</div><div class="setting-desc">通知カードに予定の補足を表示</div></div><label class="switch"><input type="checkbox" id="popup-show-details"><span></span></label></div>
+            <div class="setting-row setting-slider-row"><div><div class="setting-name">ポップアップの透明度</div><div class="setting-desc">少し透ける〜くっきり</div></div><div class="slider-control"><input type="range" min="55" max="100" step="5" id="popup-opacity"><span id="popup-opacity-value">96%</span></div></div>
+            <div class="form-setting"><label class="setting-name" for="snooze-minutes">再通知までの時間</label><select class="form-input" id="snooze-minutes"><option value="1">1分後</option><option value="3">3分後</option><option value="5">5分後</option><option value="10">10分後</option><option value="15">15分後</option><option value="30">30分後</option><option value="60">1時間後</option></select></div>
+            <div class="setting-row"><div><div class="setting-name">おやすみ時間を有効にする</div><div class="setting-desc">指定時間は通知カードのみ表示し、音と読み上げを停止</div></div><label class="switch"><input type="checkbox" id="quiet-hours-enabled"><span></span></label></div>
+            <div class="form-two-col quiet-time-fields"><div class="form-setting"><label class="setting-name" for="quiet-hours-start">おやすみ開始</label><input class="form-input" id="quiet-hours-start" type="time" value="22:00"></div><div class="form-setting"><label class="setting-name" for="quiet-hours-end">おやすみ終了</label><input class="form-input" id="quiet-hours-end" type="time" value="07:00"></div></div>
+            <div class="settings-actions"><button class="secondary-button" id="test-notification">▷ 通知全体をテスト</button><span id="settings-saved" class="saved-label">設定は自動保存されます</span></div>
+          </section>
+
+          <section class="settings-card" data-setting-card="background" data-settings-category="behavior">
+            <div class="settings-card-heading"><div class="settings-icon background-icon">◉</div><div><h2>バックグラウンド・起動</h2><p>ウィンドウを閉じても予定を見守ります</p></div></div>
+            <div class="setting-row"><div><div class="setting-name">×で閉じたときトレイに常駐</div><div class="setting-desc">画面を閉じても右下の通知領域で動作を継続</div></div><label class="switch"><input type="checkbox" id="close-to-tray"><span></span></label></div>
+            <div class="setting-row"><div><div class="setting-name">Windowsサインイン時に自動起動</div><div class="setting-desc">Windowsにサインインしたら自動で予定監視を開始</div></div><label class="switch"><input type="checkbox" id="autostart-enabled"><span></span></label></div>
+            <div class="setting-row"><div><div class="setting-name">自動起動時は画面を表示しない</div><div class="setting-desc">トレイに入った状態で静かに起動</div></div><label class="switch"><input type="checkbox" id="start-hidden"><span></span></label></div>
+            <div class="settings-actions"><button class="secondary-button" id="desktop-shortcut">デスクトップにショートカット作成</button><button class="secondary-button" id="open-data-folder">保存フォルダーを開く</button></div>
+            <div class="setting-help" id="shortcut-help">ショートカットの起動キー：Ctrl + Alt + N</div>
+            <div class="setting-help storage-path" id="data-location">予定・設定・ログはアプリの data フォルダーに保存します。</div>
+            <div class="setting-help" id="autostart-status">PC起動時の自動起動状態を確認しています。</div>
+            <div class="settings-warning" id="settings-warning">このアプリを「終了」すると予定監視も停止します。ウィンドウ右上の×は終了ではなく、トレイにしまう動作です。</div>
+          </section>
+
+          <section class="settings-card" data-setting-card="effects" data-settings-category="behavior">
+            <div class="settings-card-heading"><div class="settings-icon ui-sound-icon">⌁</div><div><h2>操作時の効果音</h2><p>ボタン操作に小さな「ぽきっ」「ぽこっ」を追加</p></div></div>
+            <div class="setting-row"><div><div class="setting-name">操作音を有効にする</div><div class="setting-desc">ボタンを押したときに短い効果音を鳴らす</div></div><label class="switch"><input type="checkbox" id="ui-sound-enabled"><span></span></label></div>
+            <div class="form-setting"><label class="setting-name" for="ui-sound-profile">操作音の種類</label><select class="form-input" id="ui-sound-profile"><option value="wood_pop">木のぽきっ</option><option value="soft_tick">やわらかいコツッ</option><option value="bubble">ぽこっ・泡</option><option value="none">なし</option></select></div>
+            <div class="setting-row setting-slider-row"><div><div class="setting-name">操作音の音量</div><div class="setting-desc">操作音だけの音量</div></div><div class="slider-control"><input type="range" min="0" max="100" step="5" id="ui-sound-volume"><span id="ui-sound-volume-value">35%</span></div></div>
+            <div class="settings-actions"><button class="secondary-button" id="test-ui-sound">▷ 操作音を試聴</button></div>
+          </section>
+          <section class="settings-card theme-settings-wide" data-setting-card="calendar" data-settings-category="data">
+            <div class="settings-card-heading"><div class="settings-icon calendar-link-icon">↔</div><div><h2 id="calendar-title">他のカレンダーと連携</h2><p id="calendar-subtitle">Google カレンダー・Outlook などの iCalendar を定期確認して通知します</p></div></div>
+            <div class="calendar-connect-form">
+              <div class="form-setting"><label class="setting-name" id="calendar-name-label" for="calendar-name">カレンダー名</label><input class="form-input" id="calendar-name" maxlength="60" placeholder="例：Google カレンダー"></div>
+              <div class="form-setting"><label class="setting-name" id="calendar-url-label" for="calendar-url">iCalendar / ICS URL</label><input class="form-input" id="calendar-url" type="url" autocomplete="off" placeholder="https://... または webcal://..."></div>
+              <div class="calendar-actions"><button class="primary-button" id="calendar-add">＋ カレンダーを追加</button><button class="secondary-button" id="calendar-sync">今すぐ同期</button></div>
+            </div>
+            <div class="calendar-sync-options">
+              <div class="form-setting"><label class="setting-name" for="calendar-sync-minutes">自動同期の間隔</label><select class="form-input" id="calendar-sync-minutes"><option value="5">5分</option><option value="10">10分</option><option value="15">15分</option><option value="30">30分</option><option value="60">1時間</option><option value="120">2時間</option></select></div>
+              <p class="setting-help">連携は読み取り専用です。外部カレンダーの予定をこのアプリに取り込み、更新・削除も次回同期で反映します。このアプリから元のカレンダーへ変更は書き戻しません。</p>
+            </div>
+            <div id="calendar-connections" class="calendar-connections"><div class="calendar-empty">まだカレンダーは連携されていません。</div></div>
+            <div class="calendar-guide"><strong>Google カレンダー</strong><span>設定 → 対象カレンダー → カレンダーの統合 →「iCal形式のシークレットアドレス」をコピー</span><strong>Outlook</strong><span>設定 → 共有予定表 → 予定表の公開 → ICSリンクをコピー</span><small id="calendar-privacy-note">iCalのURLは予定の詳細を見られる秘密のリンクです。ほかの人に共有しないでください。同期対象URLはこのPC内に保存します。</small></div>
+          </section>
+          <section class="settings-card theme-settings-card theme-settings-wide" data-setting-card="appearance-theme" data-settings-category="appearance">
+            <div class="settings-card-heading"><div class="settings-icon theme-icon">◈</div><div><h2>画面デザイン</h2><p>気分に合わせてテーマを切り替え</p></div></div>
+            <div class="theme-choices" id="theme-choices">
+              <button class="theme-choice" data-theme="mint" type="button"><span class="theme-swatch theme-mint"><i></i><i></i><i></i></span><b>ミント＆ラベンダー</b><small>軽やかでやさしい定番</small></button>
+              <button class="theme-choice" data-theme="lavender" type="button"><span class="theme-swatch theme-lavender"><i></i><i></i><i></i></span><b>ラベンダー</b><small>紫と淡い藤色の世界</small></button>
+              <button class="theme-choice" data-theme="forest" type="button"><span class="theme-swatch theme-forest"><i></i><i></i><i></i></span><b>フォレスト</b><small>深い森と葉のグリーン</small></button>
+              <button class="theme-choice" data-theme="sakura" type="button"><span class="theme-swatch theme-sakura"><i></i><i></i><i></i></span><b>さくら</b><small>桜色とミルクピンク</small></button>
+              <button class="theme-choice" data-theme="midnight" type="button"><span class="theme-swatch theme-midnight"><i></i><i></i><i></i></span><b>ミッドナイト</b><small>深い夜のダークテーマ</small></button>
+              <button class="theme-choice" data-theme="ocean" type="button"><span class="theme-swatch theme-ocean"><i></i><i></i><i></i></span><b>オーシャン</b><small>青い海とシアン</small></button>
+              <button class="theme-choice" data-theme="sunset" type="button"><span class="theme-swatch theme-sunset"><i></i><i></i><i></i></span><b>サンセット</b><small>夕焼けのオレンジと珊瑚色</small></button>
+              <button class="theme-choice" data-theme="mono" type="button"><span class="theme-swatch theme-mono"><i></i><i></i><i></i></span><b>モノクロ</b><small>シャープな白・黒・グレー</small></button>
+              <button class="theme-choice" data-theme="cream" type="button"><span class="theme-swatch theme-cream"><i></i><i></i><i></i></span><b>クリーム</b><small>温かい紙とコーヒー色</small></button>
+              <button class="theme-choice" data-theme="cyber" type="button"><span class="theme-swatch theme-cyber"><i></i><i></i><i></i></span><b>サイバー</b><small>暗い宇宙とネオンの光</small></button>
+            </div>
+          </section>
+          <section class="settings-card theme-settings-wide data-tools-card" data-setting-card="backup" data-settings-category="data"><div class="settings-card-heading"><div class="settings-icon">⬡</div><div><h2>データ保護・バックアップ</h2><p>予定・習慣・集中記録・設定をまとめて保管</p></div></div><div class="data-tools-actions"><button class="secondary-button" id="backup-export">完全バックアップを作成</button><label class="secondary-button file-label-button" for="backup-import">バックアップを復元<input id="backup-import" type="file" accept=".json,application/json" hidden></label></div><p class="setting-help">復元すると現在のデータはバックアップ内容に置き換わります。復元前に現在のデータを別ファイルへ保存してください。</p></section>
+        </div>
+      </section>
+
+      <footer class="main-footer"><span>MADE FOR A BETTER FLOW <b>✦</b></span><span>予定データはこのPCに保存されます</span></footer>
+    </main>
+  </div>
+
+  <div class="tutorial-backdrop" id="tutorial-backdrop" aria-hidden="true">
+    <section class="tutorial-window" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+      <div class="tutorial-visual"><div class="tutorial-orbit orbit-one"></div><div class="tutorial-orbit orbit-two"></div><div class="tutorial-sprout"><span></span><span></span><i></i></div><div class="tutorial-spark spark-a">✦</div><div class="tutorial-spark spark-b">✧</div><div class="tutorial-spark spark-c">·</div><div class="tutorial-brand">NYO · NYO PLANNER</div></div>
+      <div class="tutorial-content"><div class="tutorial-kicker" id="tutorial-kicker">はじめてのガイド · 01 / 06</div><h2 id="tutorial-title">にょきっと予定管理へようこそ</h2><p id="tutorial-description">予定・集中・習慣を、ひとつの場所で軽やかに整えましょう。</p><div class="tutorial-step-indicators" id="tutorial-step-indicators"></div><div class="tutorial-actions"><button class="secondary-button" id="tutorial-skip">あとで見る</button><div class="tutorial-action-right"><button class="secondary-button" id="tutorial-back" disabled>戻る</button><button class="primary-button" id="tutorial-next">次へ <span class="button-arrow">↗</span></button></div></div><div class="tutorial-footnote">いつでも「通知・設定」からチュートリアルを再生できます。</div></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="event-modal" aria-hidden="true">
+    <section class="event-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-top"><div><div class="section-kicker">予定を作成</div><h2 id="modal-title">新しい予定を追加</h2></div><button class="modal-close" id="modal-close" aria-label="閉じる">×</button></div>
+      <form id="event-form">
+        <input type="hidden" id="event-id">
+        <label class="field-label" for="event-title">予定の名前 <span>必須</span></label>
+        <input class="form-input" id="event-title" maxlength="240" placeholder="例：宿題をする、部活、買い物..." required>
+        <div class="form-two-col"><div><label class="field-label" for="event-date">日付</label><input class="form-input" id="event-date" type="date" required></div><div><label class="field-label" for="event-time">時刻</label><input class="form-input" id="event-time" type="time" required></div></div>
+        <div class="form-two-col"><div><label class="field-label" for="event-repeat">繰り返し</label><select class="form-input" id="event-repeat"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週（同じ曜日）</option></select></div><div><label class="field-label" for="event-category">カテゴリ</label><input class="form-input" id="event-category" list="category-suggestions" maxlength="32" value="その他" placeholder="カテゴリを入力"><datalist id="category-suggestions"><option value="その他"><option value="仕事"><option value="勉強"><option value="家事"><option value="健康"><option value="趣味"><option value="家族"><option value="学校"><option value="買い物"><option value="通院"><option value="移動"></datalist></div></div>
+        <div class="form-setting repeat-days-row" id="repeat-days-row" hidden><span class="field-label">通知する曜日</span><div class="repeat-day-options"><label><input type="checkbox" data-repeat-day="0"><span>月</span></label><label><input type="checkbox" data-repeat-day="1"><span>火</span></label><label><input type="checkbox" data-repeat-day="2"><span>水</span></label><label><input type="checkbox" data-repeat-day="3"><span>木</span></label><label><input type="checkbox" data-repeat-day="4"><span>金</span></label><label><input type="checkbox" data-repeat-day="5"><span>土</span></label><label><input type="checkbox" data-repeat-day="6"><span>日</span></label></div><p class="setting-help">複数の曜日を選べます。曜日を選ばない場合は予定の日付と同じ曜日になります。</p></div>
+        <div class="form-two-col"><div><label class="field-label" for="event-priority">優先度</label><select class="form-input" id="event-priority"><option value="normal">通常</option><option value="low">低</option><option value="high">高</option><option value="urgent">最優先</option></select></div><div><label class="field-label" for="event-duration">所要時間</label><select class="form-input" id="event-duration"><option value="15">15分</option><option value="25">25分</option><option value="30" selected>30分</option><option value="45">45分</option><option value="60">1時間</option><option value="90">1時間30分</option><option value="120">2時間</option><option value="180">3時間</option></select></div></div>
+        <div class="form-setting"><label class="field-label" for="event-color">予定カードの色</label><select class="form-input" id="event-color"><option value="default">テーマ標準</option><option value="mint">ミント</option><option value="blue">ブルー</option><option value="violet">バイオレット</option><option value="amber">アンバー</option><option value="rose">ローズ</option><option value="teal">ティール</option></select></div>
+        <div class="form-two-col"><div><label class="field-label" for="event-location">場所 <span class="optional-label">任意</span></label><input class="form-input" id="event-location" maxlength="160" placeholder="場所・住所"></div><div><label class="field-label" for="event-reminder">事前通知</label><select class="form-input" id="event-reminder"><option value="0">予定時刻のみ</option><option value="5">5分前</option><option value="10">10分前</option><option value="15">15分前</option><option value="30">30分前</option><option value="60">1時間前</option><option value="1440">1日前</option></select></div></div>
+        <div class="form-setting"><label class="field-label" for="event-url">関連リンク <span class="optional-label">任意</span></label><input class="form-input" id="event-url" type="url" maxlength="500" placeholder="https://..."></div>
+        <div class="form-setting"><label class="field-label" for="event-tags">タグ（カンマ区切り）</label><input class="form-input" id="event-tags" maxlength="300" placeholder="大事, 家族, 締切"></div>
+        <div class="form-setting"><label class="field-label" for="event-checklist">チェックリスト（1行に1項目）</label><textarea class="form-input form-textarea" id="event-checklist" rows="3" placeholder="筆記用具&#10;資料&#10;水筒"></textarea></div>
+        <label class="field-label" for="event-details">メモ <span class="optional-label">任意</span></label><textarea class="form-input form-textarea" id="event-details" maxlength="5000" rows="3" placeholder="持ち物やメモなど"></textarea>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="modal-cancel">キャンセル</button><button type="submit" class="primary-button" id="save-event-button">予定を保存 <span class="button-arrow">↗</span></button></div>
+        <div class="form-error" id="form-error"></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="command-backdrop" id="command-backdrop" aria-hidden="true"><section class="command-palette" role="dialog" aria-modal="true" aria-label="コマンドメニュー"><div class="command-search"><span>⌘</span><input id="command-search" type="search" placeholder="操作を検索...（例：予定を追加）"><kbd>ESC</kbd></div><div class="command-results-header"><span id="command-result-count">よく使う機能</span><span>機能・予定・設定を横断検索</span></div><div class="command-results" id="command-results"></div><div class="command-hint">↑ ↓ で選択 ・ Enter で実行 ・ Ctrl + K または / で検索</div></section></div>
+  <div class="achievement-toast-stack" id="achievement-toast-stack" aria-live="polite" aria-atomic="false"></div>
+  <div class="level-up-backdrop" id="level-up-backdrop" aria-hidden="true"><section class="level-up-card"><div class="level-up-sparkles">✦　✧　✦</div><div class="level-up-kicker">レベルアップ</div><div class="level-up-orb" id="level-up-number">2</div><h2>レベルアップ！</h2><p id="level-up-caption">レベル2に到達しました。</p><div class="level-up-xp" id="level-up-xp">100 XP</div><button class="primary-button" id="level-up-close">続ける</button></section></div>
+  <div class="toast" id="toast"><span class="toast-mark">✓</span><span id="toast-message">保存しました</span><button id="toast-undo" hidden>元に戻す</button></div>
+  <script src="feature_catalog.js"></script>
+  <script src="routine_catalog.js"></script>
+  <script src="action_catalog.js"></script>
+  <script src="micro_ui_catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
